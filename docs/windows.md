@@ -1,12 +1,16 @@
 # Windows
 
+**No Windows build is made any more.** Releases stopped carrying the Windows zip after 0.3.1, and the
+script that made it (`packaging/windows/build.sh`) is gone; it is in the repository's history. The
+Windows code is still in the source and still compiles, and this page describes it as it was last built.
+
 One code base, two builds. The Linux build wraps gpu-screen-recorder; the Windows build drives ffmpeg. Everything
 above the recorder (sessions, markers, clips, the web UI, exports, Discord, retention, Steam detection) is the same
 code, with runtime branches where the system differs (`Platform.IsWindows`). Neither build is a fork of the other.
 
 ## The bundle
 
-`packaging/windows/build.sh` publishes from Linux (or Git Bash) and produces `dist/windows/zamarec-windows-x64.zip`:
+`packaging/windows/build.sh` published from Linux (or Git Bash) and produced `dist/windows/zamarec-windows-x64.zip`:
 
 | file | what |
 |---|---|

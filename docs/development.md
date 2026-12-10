@@ -4,18 +4,17 @@
 dotnet build                    # everything
 dotnet test tests/ZamaRec.Tests  # config, segment index, GSI detector
 ./install.sh                    # publish + install services for this user
-./packaging/windows/build.sh    # the Windows bundle: dist/windows/zamarec-windows-x64.zip (cross-published from Linux)
 ./packaging/arch/build.sh       # the Arch package: dist/arch/zamarec-x86_64.pkg.tar.zst (needs makepkg)
 ```
 
-Both builds come from the same source; the Windows one swaps the recorder and a few system calls at run time
-(`Platform.IsWindows`). See [windows.md](windows.md) for the mapping and what has and has not been verified there.
+The source also holds a Windows port, which swaps the recorder and a few system calls at run time
+(`Platform.IsWindows`). It is no longer built or released; see [windows.md](windows.md).
 
 ## Branches and releases
 
 - Work on a feature branch and open a pull request into `master`. Every pull request is built and
-  tested, and its run carries the Windows bundle and the Arch package as artifacts (kept 3 days),
-  for trying the change before it is merged.
+  tested, and its run carries the Arch package as an artifact (kept 3 days), for trying
+  the change before it is merged.
 - A push to `master` publishes a release, `vMAJOR.MINOR.PATCH`, which becomes the latest release.
   The patch goes up by itself with every merge. For a new minor or major, raise `ZamaRecVersion`
   in `Directory.Build.props` in the pull request; the patch then starts again at 0.
@@ -23,8 +22,8 @@ Both builds come from the same source; the Windows one swaps the recorder and a 
   local build `0.1.0-dev`. The daemon logs it when it starts.
 - Merge with a merge commit, not a squash or rebase.
 
-The workflow is `.github/workflows/ci.yml`. Releases are only published once the tests, the
-Windows bundle and the Arch package all passed.
+The workflow is `.github/workflows/ci.yml`. Releases are only published once the tests and the
+Arch package both passed.
 
 Run a second daemon against a scratch config without disturbing the installed one:
 
