@@ -77,6 +77,17 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  # The native window (native/, Rust). It is the second interface and not in the package yet, so a
+  # release does not wait for it; this only keeps it building.
+  native-ui:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - run: pacman -Syu --noconfirm --needed git rust mpv clang
+      - uses: actions/checkout@v4
+      - run: cargo build --release --locked
+        working-directory: native
+
   # Only after the jobs above passed, and never for a pull request.
   release:
     if: github.event_name == 'push'

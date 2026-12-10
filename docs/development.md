@@ -5,6 +5,7 @@ dotnet build                    # everything
 dotnet test tests/ZamaRec.Tests  # config, segment index, GSI detector
 ./install.sh                    # publish + install services for this user
 ./packaging/arch/build.sh       # the Arch package: dist/arch/zamarec-x86_64.pkg.tar.zst (needs makepkg)
+cd native && cargo run --release  # the native window (Rust; needs mpv): see native/README.md
 ```
 
 The source also holds a Windows port, which swaps the recorder and a few system calls at run time

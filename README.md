@@ -101,6 +101,7 @@ its own clip and retention settings.
 - [HTTP API](docs/http-api.md): everything the UI talks to, for scripting.
 - [Stream Deck / OpenDeck](docs/deck-plugin.md): keys that show the recording state, mark, save and pause.
 - [Troubleshooting](docs/troubleshooting.md): the things that go wrong and what they mean.
+- [Native window](native/README.md): an experimental second interface without a browser (Rust, egui, libmpv).
 - [Windows](docs/windows.md): the Windows port in the source, no longer built or released.
 - [Development](docs/development.md) and [CONTRIBUTING](CONTRIBUTING.md).
 
