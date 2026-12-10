@@ -6,6 +6,7 @@ running elsewhere, a note in an issue with what you did would be welcome.
 
 ## What it needs
 
+On Arch and its relatives there is a ready-built package (next section). Everywhere else,
 `install.sh` builds from source and installs under `~/.local`, so the build tools are needed on the
 machine that runs it. At run time the daemon finds its helpers on `PATH` by name: `gpu-screen-recorder`,
 `ffmpeg`, `pw-play`.
@@ -25,11 +26,38 @@ driver, AMD and Intel through VAAPI. Only NVIDIA has been tried with ZamaREC.
 
 ## Arch, CachyOS, EndeavourOS, Manjaro
 
+### The package
+
+Every release carries a ready-built package, so nothing has to be built and no SDK is needed:
+
 ```sh
-sudo pacman -S gpu-screen-recorder ffmpeg pipewire dotnet-sdk clang
+curl -LO https://github.com/luke-kearney/ZamaREC/releases/latest/download/zamarec-x86_64.pkg.tar.zst
+sudo pacman -U zamarec-x86_64.pkg.tar.zst
+systemctl --user enable --now zamarec zamarec-tray
+```
+
+pacman brings in what it runs on (`gpu-screen-recorder`, `ffmpeg`, `pipewire`, `aspnet-runtime`).
+Download first, as above: the package is not signed, and pacman only takes an unsigned one from a
+file, not from an address. The last line turns on the daemon and the tray for your user; run it
+as yourself, not with `sudo`.
+
+To update, run the first two lines again and then `systemctl --user restart zamarec zamarec-tray`.
+To remove it, `sudo pacman -R zamarec`; your settings and recordings stay.
+
+The package puts the programs under `/usr`. The Stream Deck / OpenDeck plugin is not in it (see
+[deck-plugin.md](deck-plugin.md)). If you also have an install from source, its services in
+`~/.config/systemd/user` are the ones that run.
+
+### From source
+
+```sh
+sudo pacman -S gpu-screen-recorder ffmpeg pipewire dotnet-sdk aspnet-runtime aspnet-targeting-pack clang
 git clone https://github.com/luke-kearney/zamarec.git && cd zamarec
 ./install.sh
 ```
+
+`aspnet-targeting-pack` is not part of `dotnet-sdk` on Arch; without it the build stops with
+`NETSDK1226`.
 
 `dotnet-sdk` in the Arch repos tracks the current release; check `dotnet --version` reports 10.x. If
 it does not, the `dotnet-sdk-10.0` package or Microsoft's install script (below) does.

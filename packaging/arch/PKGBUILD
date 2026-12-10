@@ -1,0 +1,39 @@
+# Packages what packaging/arch/build.sh published; run that script, not makepkg on its own.
+pkgname=zamarec
+pkgver=${ZAMAREC_VERSION:-0.0.0}
+pkgver=${pkgver//-/_}   # 0.3.2-pr.12 -> 0.3.2_pr.12: a pkgver has no hyphen
+pkgrel=1
+pkgdesc='Game session recorder with a marker timeline and clip extraction'
+arch=('x86_64')
+url='https://github.com/luke-kearney/ZamaREC'
+license=('MIT')
+depends=('aspnet-runtime' 'gpu-screen-recorder' 'ffmpeg' 'pipewire')
+optdepends=('chromium: the UI in its own window (Chrome, Brave, Edge and Vivaldi work too)')
+# The command line is NativeAOT and already stripped; the .NET app hosts must not be touched.
+options=('!strip' '!debug')
+install=zamarec.install
+
+package() {
+  local root=$startdir/../.. stage=${ZAMAREC_STAGE:?run packaging/arch/build.sh}
+
+  install -d "$pkgdir/usr/lib/zamarec"
+  cp -r "$stage/daemon" "$stage/tray" "$pkgdir/usr/lib/zamarec/"
+  install -Dm755 "$stage/cli/zamarec" "$pkgdir/usr/bin/zamarec"
+
+  # The units are install.sh's, which run from the user's home.
+  local unit
+  for unit in zamarec.service zamarec-tray.service; do
+    install -d "$pkgdir/usr/lib/systemd/user"
+    sed 's|%h/\.local/share/zamarec/|/usr/lib/zamarec/|' "$root/packaging/$unit" > "$pkgdir/usr/lib/systemd/user/$unit"
+    grep -q '^ExecStart=/usr/lib/zamarec/' "$pkgdir/usr/lib/systemd/user/$unit"
+  done
+
+  # Named like the UI window's app id (Chrome's --app window of 127.0.0.1): KWin takes the icon from it.
+  install -Dm644 "$root/packaging/zamarec.desktop" "$pkgdir/usr/share/applications/chrome-127.0.0.1__-Default.desktop"
+  install -Dm644 "$root/packaging/brand/icons/zamarec-icon.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/zamarec.svg"
+  local s
+  for s in 16 24 32 48 64 128 256 512; do
+    install -Dm644 "$root/packaging/brand/icons/png/zamarec-icon-$s.png" "$pkgdir/usr/share/icons/hicolor/${s}x${s}/apps/zamarec.png"
+  done
+  install -Dm644 "$root/LICENSE" "$pkgdir/usr/share/licenses/zamarec/LICENSE"
+}

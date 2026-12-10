@@ -51,14 +51,17 @@ The games and footage in these are made up: generated gradients, no real recordi
 
 ## Quick start
 
+On Arch, CachyOS and their relatives, install the package from the latest release:
+
 ```sh
-sudo pacman -S gpu-screen-recorder ffmpeg   # Arch / CachyOS; other distros: docs/install.md
-git clone https://github.com/luke-kearney/zamarec.git && cd zamarec
-./install.sh
+curl -LO https://github.com/luke-kearney/ZamaREC/releases/latest/download/zamarec-x86_64.pkg.tar.zst
+sudo pacman -U zamarec-x86_64.pkg.tar.zst
+systemctl --user enable --now zamarec zamarec-tray
 ```
 
-`install.sh` publishes the daemon, the tray and the CLI under `~/.local`, installs the `zamarec` and
-`zamarec-tray` user services, and starts them. Then:
+On other distros, or to build it yourself, `./install.sh` in a clone builds from source and installs
+under `~/.local`; [docs/install.md](docs/install.md) lists what that needs. Either way the `zamarec`
+and `zamarec-tray` user services end up running. Then:
 
 1. Open <http://127.0.0.1:3556>, go to **Settings**, check the monitor, and pick or adjust a profile.
    The default config has a `cs2` profile in timeline mode and a `minecraft` profile in buffer mode.

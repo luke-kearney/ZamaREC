@@ -1,0 +1,10 @@
+post_install() {
+  echo ">> ZamaREC runs as two services of your own user. Turn them on (not as root):"
+  echo "     systemctl --user enable --now zamarec zamarec-tray"
+  echo "   Settings appear in ~/.config/zamarec/config.toml on the first start."
+}
+
+post_upgrade() {
+  echo ">> To run the new version (not as root; do it between recordings):"
+  echo "     systemctl --user restart zamarec zamarec-tray"
+}
