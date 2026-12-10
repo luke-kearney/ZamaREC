@@ -57,7 +57,7 @@ then restart OpenDeck. The keys are under **ZamaREC** in its action list. The pl
 `node`; Node 22 or newer has WebSocket built in, older ones use the small client in `ws-lite.js`. It has
 no npm dependencies.
 
-Windows, Stream Deck: open `com.zamarec.deck.streamDeckPlugin` from the Windows bundle.
+Windows, Stream Deck: the plugin came as `com.zamarec.deck.streamDeckPlugin` in the Windows bundle, which is no longer made.
 
 ## How it talks to the daemon
 

@@ -48,35 +48,39 @@ jobs:
           dotnet publish src/ZamaRec.Cli -c Release -r linux-x64 -o /tmp/cli --nologo -v q -p:Version=$VERSION
           /tmp/cli/zamarec --help | head -3
 
-  windows-bundle:
+  # The Arch package, built on Arch itself: its dotnet-sdk is the one the package's aspnet-runtime goes with.
+  arch-package:
     needs: version
     runs-on: ubuntu-latest
+    container: archlinux:base-devel
     steps:
+      # git before the checkout, so it is a real clone and the build can stamp the commit.
+      - run: pacman -Syu --noconfirm --needed git dotnet-sdk aspnet-targeting-pack clang
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-      - name: cache ffmpeg download
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/zamarec
-          key: ffmpeg-essentials-${{ hashFiles('packaging/windows/build.sh') }}
-      - name: build the Windows bundle (cross-published from Linux)
-        run: packaging/windows/build.sh
+      - name: build the package (makepkg does not run as root)
+        run: |
+          useradd -m builder
+          chown -R builder .
+          su builder -c "git config --global --add safe.directory '$PWD' && ZAMAREC_VERSION='$VERSION' packaging/arch/build.sh"
+          pacman -Qip dist/arch/zamarec-x86_64.pkg.tar.zst
         env:
-          ZAMAREC_VERSION: ${{ needs.version.outputs.version }}
+          VERSION: ${{ needs.version.outputs.version }}
+          DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      - name: install it and run the command line
+        run: |
+          pacman -U --noconfirm dist/arch/zamarec-x86_64.pkg.tar.zst
+          zamarec --help | head -3
       - uses: actions/upload-artifact@v4
         with:
-          name: zamarec-windows-x64-${{ github.sha }}
-          path: dist/windows/zamarec-windows-x64.zip
+          name: zamarec-arch-x86_64-${{ github.sha }}
+          path: dist/arch/zamarec-x86_64.pkg.tar.zst
           if-no-files-found: error
-          # Only the release job needs it; keep it a few days so artifacts do not pile up.
           retention-days: 3
 
-  # Only after both jobs above passed, and never for a pull request.
+  # Only after the jobs above passed, and never for a pull request.
   release:
     if: github.event_name == 'push'
-    needs: [version, build, windows-bundle]
+    needs: [version, build, arch-package]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -87,5 +91,5 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: zamarec-windows-x64-${{ github.sha }}
-      - run: gh release create "v$VERSION" zamarec-windows-x64.zip --latest --target "$GITHUB_SHA" --title "ZamaREC $VERSION" --generate-notes
+          name: zamarec-arch-x86_64-${{ github.sha }}
+      - run: gh release create "v$VERSION" zamarec-x86_64.pkg.tar.zst --latest --target "$GITHUB_SHA" --title "ZamaREC $VERSION" --generate-notes

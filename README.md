@@ -2,7 +2,7 @@
   <img src="packaging/brand/lockup/zamarec-lockup-on-paper.png" alt="ZamaREC" width="520">
 </p>
 
-A game session recorder for Linux (and, from the same source, Windows) built around a marker timeline. It records on its own when a game
+A game session recorder for Linux built around a marker timeline. It records on its own when a game
 starts, marks moments from a hotkey or from the game itself, and cuts clips from those markers
 afterwards. Steam's recorder needs the overlay, which doesn't reach native Wayland games; replay
 buffers give you a save key and nothing more. ZamaREC is the part after the save.
@@ -35,8 +35,8 @@ buffers give you a save key and nothing more. ZamaREC is the part after the save
 > pull requests are welcome.
 
 Anything with systemd, PipeWire and a working gpu-screen-recorder should run it; other GPUs and
-desktops are untested. There is also a Windows build, one exe plus ffmpeg, that records through
-Desktop Duplication instead of gpu-screen-recorder: see [Windows](docs/windows.md).
+desktops are untested. The source also holds a Windows port that records through ffmpeg
+instead of gpu-screen-recorder; it is no longer built or released: see [Windows](docs/windows.md).
 
 ## Screenshots
 
@@ -51,14 +51,17 @@ The games and footage in these are made up: generated gradients, no real recordi
 
 ## Quick start
 
+On Arch, CachyOS and their relatives, install the package from the latest release:
+
 ```sh
-sudo pacman -S gpu-screen-recorder ffmpeg   # Arch / CachyOS; other distros: docs/install.md
-git clone https://github.com/luke-kearney/zamarec.git && cd zamarec
-./install.sh
+curl -LO https://github.com/luke-kearney/ZamaREC/releases/latest/download/zamarec-x86_64.pkg.tar.zst
+sudo pacman -U zamarec-x86_64.pkg.tar.zst
+systemctl --user enable --now zamarec zamarec-tray
 ```
 
-`install.sh` publishes the daemon, the tray and the CLI under `~/.local`, installs the `zamarec` and
-`zamarec-tray` user services, and starts them. Then:
+On other distros, or to build it yourself, `./install.sh` in a clone builds from source and installs
+under `~/.local`; [docs/install.md](docs/install.md) lists what that needs. Either way the `zamarec`
+and `zamarec-tray` user services end up running. Then:
 
 1. Open <http://127.0.0.1:3556>, go to **Settings**, check the monitor, and pick or adjust a profile.
    The default config has a `cs2` profile in timeline mode and a `minecraft` profile in buffer mode.
@@ -98,7 +101,7 @@ its own clip and retention settings.
 - [HTTP API](docs/http-api.md): everything the UI talks to, for scripting.
 - [Stream Deck / OpenDeck](docs/deck-plugin.md): keys that show the recording state, mark, save and pause.
 - [Troubleshooting](docs/troubleshooting.md): the things that go wrong and what they mean.
-- [Windows](docs/windows.md): the Windows build, how it differs, and how to make the bundle.
+- [Windows](docs/windows.md): the Windows port in the source, no longer built or released.
 - [Development](docs/development.md) and [CONTRIBUTING](CONTRIBUTING.md).
 
 ## Requirements
@@ -110,9 +113,6 @@ its own clip and retention settings.
 | ffmpeg 6+ | clip export, probing; nvenc for frame-exact exports |
 | .NET 10 SDK | to build; the CLI is NativeAOT, so clang too |
 | a Wayland or X11 desktop with a StatusNotifier tray | for the tray icon, optional |
-
-On Windows: Windows 10 1803 or newer, a GPU with an ffmpeg encoder (NVIDIA tested; AMD and Intel wired up, untested),
-and the bundled ffmpeg. Nothing to install: `packaging/windows/build.sh` makes a zip with everything in it.
 
 ## Status
 
