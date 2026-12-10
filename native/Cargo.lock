@@ -1162,6 +1162,8 @@ dependencies = [
  "num-traits",
  "png",
  "tiff",
+ "zune-core",
+ "zune-jpeg",
 ]
 
 [[package]]
@@ -3395,10 +3397,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "zamarec-native-spike"
+name = "zamarec-native"
 version = "0.1.0"
 dependencies = [
  "eframe",
+ "image",
  "libmpv2",
  "serde",
  "serde_json",
